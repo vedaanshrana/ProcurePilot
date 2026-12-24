@@ -35,5 +35,8 @@ export async function withTenantContext<T>(
     await tx.$executeRawUnsafe(`SET LOCAL app.current_workspace_id = '${workspaceId}';`);
 
     return await callback(tx);
+  }, {
+    maxWait: 10000,
+    timeout: 30000,
   });
 }
