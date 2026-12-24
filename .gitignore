@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# Next.js & build outputs
+/.next/
+/out/
+/build/
+/dist/
+.turbo/
+.swc/
+*.tsbuildinfo
+next-env.d.ts
+
+# Testing & coverage
+/coverage/
+/.nyc_output/
+*.lcov
+pglite-test-data/
+playwright-report/
+test-results/
+*.db
+*.db-journal
+
+# Logs & runtime
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.pid
+*.seed
+*.pid.lock
+.eslintcache
+
+# Environment files & secrets (keep .env.example)
+.env*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Deployment
+.vercel
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.idea/
+.vscode/
+*.local

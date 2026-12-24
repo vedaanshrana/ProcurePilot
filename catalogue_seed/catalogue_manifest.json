@@ -1,0 +1,171 @@
+{
+  "version": "2.0.0",
+  "generatedAt": "2026-12-24T08:36:00.890Z",
+  "sourcePackage": "ProcurePilot_Construction_Catalogue",
+  "sourceRepoCommit": "822c05a95be1c3cbf709da0ded75f32fe53b48bc",
+  "files": {
+    "categories.csv": {
+      "filename": "categories.csv",
+      "sha256": "501fd7e8260bb413f029789d8528a5fe441fdb4975092f90643f24e7d2cfa781",
+      "bytes": 2706,
+      "rowCount": 14,
+      "primaryKey": "category_id",
+      "provenance": "catalogue_seed/categories.csv",
+      "statusSummary": {
+        "fully_researched_p0": 2,
+        "inventoried_for_future_work": 12
+      }
+    },
+    "standards_registry.csv": {
+      "filename": "standards_registry.csv",
+      "sha256": "6b5da649f40fc52bb304a65d1e6630d83a7e565f091fd07803e3aa77e04b8c92",
+      "bytes": 5869,
+      "rowCount": 14,
+      "primaryKey": "standard_id",
+      "provenance": "catalogue_seed/standards_registry.csv",
+      "statusSummary": {
+        "Statutory Mandatory (Steel Quality Control Order)": 1,
+        "Statutory Mandatory (Cement Quality Control Order)": 5,
+        "National Building Code Referenced Code": 1,
+        "Statutory Seismic Mandate": 1,
+        "Statutory Steel QCO": 2,
+        "Statutory BIS Standard": 1,
+        "Statutory RMC Standard": 1,
+        "Standard Civil Specification": 1,
+        "Statutory Concrete Code Standard": 1
+      }
+    },
+    "canonical_products.csv": {
+      "filename": "canonical_products.csv",
+      "sha256": "9ef87c447cee526dc853ec743968d95b45a7db53eacba28a5578e11c5727bd94",
+      "bytes": 41527,
+      "rowCount": 43,
+      "primaryKey": "canonical_product_id",
+      "provenance": "catalogue_seed/canonical_products.csv",
+      "statusSummary": {
+        "verified": 43
+      }
+    },
+    "manufacturers.csv": {
+      "filename": "manufacturers.csv",
+      "sha256": "0231606947dc592513742d9cb1d1e819797381d3d9d7f300c18910faec25908f",
+      "bytes": 9155,
+      "rowCount": 20,
+      "primaryKey": "manufacturer_id",
+      "provenance": "catalogue_seed/manufacturers.csv",
+      "statusSummary": {
+        "verified": 20
+      }
+    },
+    "technical_specifications.csv": {
+      "filename": "technical_specifications.csv",
+      "sha256": "31df356b3e65c336693ca8b15a36552b184d76ca115be0574c8d81e1b22c4112",
+      "bytes": 12222,
+      "rowCount": 52,
+      "primaryKey": "spec_id",
+      "provenance": "catalogue_seed/technical_specifications.csv",
+      "statusSummary": {
+        "verified": 48,
+        "blocked": 1,
+        "candidate": 3
+      }
+    },
+    "source_registry.csv": {
+      "filename": "source_registry.csv",
+      "sha256": "674978fed5c681dace803ef0e2cc2e3af046d6968ad3abbe3e2f380fbc9bf960",
+      "bytes": 7112,
+      "rowCount": 21,
+      "primaryKey": "source_id",
+      "provenance": "catalogue_seed/source_registry.csv",
+      "statusSummary": {
+        "valid_strict_tls": 18,
+        "blocked_ssl_error": 1,
+        "connection_terminated": 2
+      }
+    },
+    "supplier_organizations.csv": {
+      "filename": "supplier_organizations.csv",
+      "sha256": "e598229a2c8f505b0568fa84086c3d8bf88c408a327693f17ac827bf6a3bb130",
+      "bytes": 2385,
+      "rowCount": 4,
+      "primaryKey": "supplier_id",
+      "provenance": "catalogue_seed/supplier_organizations.csv",
+      "statusSummary": {
+        "verified_organization": 4
+      }
+    },
+    "supplier_listings.csv": {
+      "filename": "supplier_listings.csv",
+      "sha256": "02df4b610ac5673b40cdcd451e4ea5be8c4e9a25b0fcecf93c4bfa18e6e8236a",
+      "bytes": 12452,
+      "rowCount": 24,
+      "primaryKey": "listing_id",
+      "provenance": "catalogue_seed/supplier_listings.csv",
+      "statusSummary": {
+        "platform_only_broken_url": 12,
+        "platform_only": 12
+      }
+    },
+    "product_variants.csv": {
+      "filename": "product_variants.csv",
+      "sha256": "c86c3b6705c961a71bbb1501c9842d8fbb39cfc69b5b6a7fbd35e4da8b57435e",
+      "bytes": 28229,
+      "rowCount": 54,
+      "primaryKey": "variant_id",
+      "provenance": "catalogue_seed/product_variants.csv",
+      "statusSummary": {
+        "blocked": 20,
+        "unverified": 19,
+        "candidate": 13,
+        "candidate_partially_verified": 2
+      }
+    },
+    "product_images.csv": {
+      "filename": "product_images.csv",
+      "sha256": "199bf051948cb3a3e28d32e21c85921b85c4c98a03cba02e4b597af9ce2919ce",
+      "bytes": 24979,
+      "rowCount": 54,
+      "primaryKey": "image_id",
+      "provenance": "catalogue_seed/product_images.csv",
+      "statusSummary": {
+        "internal_technical_reference_only": 37,
+        "restricted_concept_mockup": 10,
+        "blocked": 7
+      }
+    },
+    "product_evidence.csv": {
+      "filename": "product_evidence.csv",
+      "sha256": "38c2ea2f1273dd7a3b466d4003827e132f4ef8d3bab24098daf1d13b0cae5cc7",
+      "bytes": 2733,
+      "rowCount": 6,
+      "primaryKey": "evidence_id",
+      "provenance": "catalogue_seed/product_evidence.csv",
+      "statusSummary": {
+        "blocked_broken_url": 1,
+        "unverified_broken_url": 1,
+        "blocked_insecure_tls": 1,
+        "unverified_server_error": 1,
+        "candidate_partially_verified": 2
+      }
+    },
+    "unresolved_records.csv": {
+      "filename": "unresolved_records.csv",
+      "sha256": "f0617c4a3f56129a3bce38402400e7953659e4c430fffe80c56fcf3b929149bc",
+      "bytes": 6525,
+      "rowCount": 10,
+      "primaryKey": "unresolved_id",
+      "provenance": "catalogue_seed/unresolved_records.csv",
+      "statusSummary": {
+        "pending_lab_verification": 1,
+        "awaiting_buyer_clarification": 2,
+        "awaiting_supplier_clarification": 1,
+        "pending_review": 1,
+        "rejected_for_safety": 1,
+        "blocked_pending_license": 1,
+        "blocked_tls_failure": 1,
+        "pending_url_remediation": 1,
+        "quarantined_from_production": 1
+      }
+    }
+  }
+}
