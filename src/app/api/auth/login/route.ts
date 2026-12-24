@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma, withTenantContext } from '@/lib/db';
 import { hashPassword, verifyPassword, createSession, setSessionCookie } from '@/lib/auth';
 import { loginSchema } from '@/lib/validators/auth';
+import { provisionDemoSessionWorkspace } from '@/lib/demo/provision-demo-workspace';
 
 // In-memory sliding window rate limiter for login protection
 interface RateLimitEntry {
@@ -70,33 +71,18 @@ export async function POST(req: NextRequest) {
 
     const { email, password } = parsed.data;
     const normalizedEmail = email.toLowerCase().trim();
+    const isDemoLogin =
+      normalizedEmail === 'demo@procurepilot.dev' &&
+      password === 'DemoEvaluation2026!' &&
+      process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
 
-    // 1. Find user by email
+    // 1. Find user by email (or auto-ensure demo user in demo mode)
     let user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
 
-    // If demo mode is enabled and the demo user hasn't been seeded yet, provision it automatically
-    if (
-      !user &&
-      normalizedEmail === 'demo@procurepilot.dev' &&
-      password === 'DemoEvaluation2026!' &&
-      process.env.NEXT_PUBLIC_DEMO_MODE !== 'false'
-    ) {
+    if (!user && isDemoLogin) {
       const demoPasswordHash = await hashPassword('DemoEvaluation2026!');
-      const workspace = await prisma.workspace.upsert({
-        where: { slug: 'concrete-and-co' },
-        update: {},
-        create: {
-          id: '11111111-1111-1111-1111-111111111111',
-          name: 'Concrete & Co.',
-          slug: 'concrete-and-co',
-          businessType: 'Contractor / Builder',
-          serviceArea: 'Delhi NCR · 2 sites',
-          isSandbox: true,
-        },
-      });
-
       user = await prisma.user.upsert({
         where: { id: '44444444-4444-4444-4444-444444444441' },
         update: {
@@ -112,35 +98,6 @@ export async function POST(req: NextRequest) {
           phone: '+919999900000',
           status: 'ACTIVE',
         },
-      });
-
-      await prisma.$transaction(async (tx) => {
-        await tx.$executeRawUnsafe(`SET LOCAL app.current_workspace_id = '${workspace.id}';`);
-        const ownerRole = await tx.workspaceRole.upsert({
-          where: { workspaceId_name: { workspaceId: workspace.id, name: 'OWNER' } },
-          update: {},
-          create: {
-            id: '11111111-1111-1111-1111-111111111112',
-            workspaceId: workspace.id,
-            name: 'OWNER',
-            description: 'Workspace Owner with full commercial authority',
-            approvalLimitAmount: 10000000.0,
-            canCreateRequests: true,
-            canApproveQuotes: true,
-            canManageSettings: true,
-            canRecordReceipts: true,
-          },
-        });
-        await tx.workspaceMembership.upsert({
-          where: { workspaceId_userId: { workspaceId: workspace.id, userId: user!.id } },
-          update: { roleId: ownerRole.id, isDefault: true },
-          create: {
-            workspaceId: workspace.id,
-            userId: user!.id,
-            roleId: ownerRole.id,
-            isDefault: true,
-          },
-        });
       });
     }
 
@@ -166,38 +123,50 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Select default or first workspace within user-scoped transaction context
-    const memberships = await prisma.$transaction(async (tx) => {
-      await tx.$executeRawUnsafe(`SET LOCAL app.current_user_id = '${user.id}';`);
-      return await tx.workspaceMembership.findMany({
-        where: { userId: user.id },
-        include: {
-          workspace: true,
-        },
+    // 2. For demo login, provision a fresh ephemeral workspace per session;
+    //    for standard users, select their default or first workspace.
+    let targetWorkspace: { id: string; name: string; slug: string };
+    let activeRoleName = 'MEMBER';
+
+    if (isDemoLogin) {
+      const provisioned = await provisionDemoSessionWorkspace(user.id);
+      targetWorkspace = provisioned.workspace;
+      activeRoleName = provisioned.role.name;
+    } else {
+      const memberships = await prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(`SET LOCAL app.current_user_id = '${user.id}';`);
+        return await tx.workspaceMembership.findMany({
+          where: { userId: user.id },
+          include: {
+            workspace: true,
+          },
+        });
       });
-    });
 
-    const defaultMembership =
-      memberships.find((m) => m.isDefault) ?? memberships[0];
+      const defaultMembership =
+        memberships.find((m) => m.isDefault) ?? memberships[0];
 
-    if (!defaultMembership) {
-      return NextResponse.json(
-        { error: 'No workspace assigned to this user. Please register a new workspace or request an invitation.' },
-        { status: 403 }
-      );
+      if (!defaultMembership) {
+        return NextResponse.json(
+          { error: 'No workspace assigned to this user. Please register a new workspace or request an invitation.' },
+          { status: 403 }
+        );
+      }
+
+      const activeRole = await withTenantContext(defaultMembership.workspaceId, async (tx) => {
+        return await tx.workspaceRole.findUnique({
+          where: { id: defaultMembership.roleId },
+        });
+      });
+
+      targetWorkspace = defaultMembership.workspace;
+      activeRoleName = activeRole?.name ?? 'MEMBER';
     }
-
-    // Resolve user's role within the active workspace tenant context under RLS
-    const activeRole = await withTenantContext(defaultMembership.workspaceId, async (tx) => {
-      return await tx.workspaceRole.findUnique({
-        where: { id: defaultMembership.roleId },
-      });
-    });
 
     // 3. Create session
     const { sessionToken, expiresAt } = await createSession({
       userId: user.id,
-      workspaceId: defaultMembership.workspaceId,
+      workspaceId: targetWorkspace.id,
       ipAddress: clientIp,
       userAgent,
     });
@@ -207,10 +176,10 @@ export async function POST(req: NextRequest) {
 
     // 5. Tenant-scoped audit log
     try {
-      await withTenantContext(defaultMembership.workspaceId, async (tx) => {
+      await withTenantContext(targetWorkspace.id, async (tx) => {
         await tx.auditLog.create({
           data: {
-            workspaceId: defaultMembership.workspaceId,
+            workspaceId: targetWorkspace.id,
             actorId: user.id,
             action: 'LOGIN',
             entityType: 'User',
@@ -232,11 +201,11 @@ export async function POST(req: NextRequest) {
         name: user.name,
       },
       workspace: {
-        id: defaultMembership.workspace.id,
-        name: defaultMembership.workspace.name,
-        slug: defaultMembership.workspace.slug,
+        id: targetWorkspace.id,
+        name: targetWorkspace.name,
+        slug: targetWorkspace.slug,
       },
-      role: activeRole?.name ?? 'MEMBER',
+      role: activeRoleName,
     });
   } catch (error) {
     console.error('Login error:', error);
