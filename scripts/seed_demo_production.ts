@@ -59,8 +59,12 @@ async function main() {
     // 3. Safe idempotent upsert of Demo User (demo@procurepilot.dev)
     const demoPasswordHash = await hashPassword('DemoEvaluation2026!');
     const demoUser = await prisma.user.upsert({
-      where: { email: 'demo@procurepilot.dev' },
-      update: { passwordHash: demoPasswordHash },
+      where: { id: '44444444-4444-4444-4444-444444444441' },
+      update: {
+        email: 'demo@procurepilot.dev',
+        passwordHash: demoPasswordHash,
+        status: 'ACTIVE',
+      },
       create: {
         id: '44444444-4444-4444-4444-444444444441',
         email: 'demo@procurepilot.dev',

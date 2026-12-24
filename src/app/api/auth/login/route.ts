@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma, withTenantContext } from '@/lib/db';
-import { verifyPassword, createSession, setSessionCookie } from '@/lib/auth';
+import { hashPassword, verifyPassword, createSession, setSessionCookie } from '@/lib/auth';
 import { loginSchema } from '@/lib/validators/auth';
 
 // In-memory sliding window rate limiter for login protection
@@ -72,9 +72,77 @@ export async function POST(req: NextRequest) {
     const normalizedEmail = email.toLowerCase().trim();
 
     // 1. Find user by email
-    const user = await prisma.user.findUnique({
+    let user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
+
+    // If demo mode is enabled and the demo user hasn't been seeded yet, provision it automatically
+    if (
+      !user &&
+      normalizedEmail === 'demo@procurepilot.dev' &&
+      password === 'DemoEvaluation2026!' &&
+      process.env.NEXT_PUBLIC_DEMO_MODE !== 'false'
+    ) {
+      const demoPasswordHash = await hashPassword('DemoEvaluation2026!');
+      const workspace = await prisma.workspace.upsert({
+        where: { slug: 'concrete-and-co' },
+        update: {},
+        create: {
+          id: '11111111-1111-1111-1111-111111111111',
+          name: 'Concrete & Co.',
+          slug: 'concrete-and-co',
+          businessType: 'Contractor / Builder',
+          serviceArea: 'Delhi NCR · 2 sites',
+          isSandbox: true,
+        },
+      });
+
+      user = await prisma.user.upsert({
+        where: { id: '44444444-4444-4444-4444-444444444441' },
+        update: {
+          email: 'demo@procurepilot.dev',
+          passwordHash: demoPasswordHash,
+          status: 'ACTIVE',
+        },
+        create: {
+          id: '44444444-4444-4444-4444-444444444441',
+          email: 'demo@procurepilot.dev',
+          name: 'Demo Evaluation Buyer',
+          passwordHash: demoPasswordHash,
+          phone: '+919999900000',
+          status: 'ACTIVE',
+        },
+      });
+
+      await prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(`SET LOCAL app.current_workspace_id = '${workspace.id}';`);
+        const ownerRole = await tx.workspaceRole.upsert({
+          where: { workspaceId_name: { workspaceId: workspace.id, name: 'OWNER' } },
+          update: {},
+          create: {
+            id: '11111111-1111-1111-1111-111111111112',
+            workspaceId: workspace.id,
+            name: 'OWNER',
+            description: 'Workspace Owner with full commercial authority',
+            approvalLimitAmount: 10000000.0,
+            canCreateRequests: true,
+            canApproveQuotes: true,
+            canManageSettings: true,
+            canRecordReceipts: true,
+          },
+        });
+        await tx.workspaceMembership.upsert({
+          where: { workspaceId_userId: { workspaceId: workspace.id, userId: user!.id } },
+          update: { roleId: ownerRole.id, isDefault: true },
+          create: {
+            workspaceId: workspace.id,
+            userId: user!.id,
+            roleId: ownerRole.id,
+            isDefault: true,
+          },
+        });
+      });
+    }
 
     const isPasswordValid = user ? await verifyPassword(password, user.passwordHash) : false;
 
