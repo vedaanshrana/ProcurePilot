@@ -77,12 +77,9 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <h1 style={{ fontSize: '18px', fontWeight: 650, margin: '0 0 6px', letterSpacing: '-0.3px' }}>
+        <h1 style={{ fontSize: '18px', fontWeight: 650, margin: '0 0 16px', letterSpacing: '-0.3px' }}>
           Open-Source Demo Access
         </h1>
-        <p style={{ color: 'var(--muted)', fontSize: '12px', margin: '0 0 20px', lineHeight: 1.45 }}>
-          Explore construction material procurement, BIS-standardized catalogue matching, supplier RFQs, and PO approvals in a pre-seeded demo workspace.
-        </p>
 
         {error && (
           <div

@@ -3,9 +3,12 @@
 **Open-source AI-assisted construction material procurement operations platform — from material intake and statutory specification matching to supplier RFQ voice outreach, landed-cost comparison, and buyer-approved purchase orders.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-procure--pilot--one.vercel.app-0f172a.svg)](https://procure-pilot-one.vercel.app/)
 [![Node.js](https://img.shields.io/badge/Node.js-24.x%20LTS-green.svg)](https://nodejs.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-16.2-black.svg)](https://nextjs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-336791.svg)](https://www.postgresql.org/)
+
+**Live Demo:** https://procure-pilot-one.vercel.app/
 
 ---
 
@@ -158,6 +161,8 @@ npm run start
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### 3.4 Demo Access
+
+Try the hosted demo at **https://procure-pilot-one.vercel.app/** or run locally:
 
 The login screen (`/login`) is configured for instant open-source evaluation:
 - Click **Enter Demo Workspace** to sign in immediately to the pre-seeded **Concrete & Co.** workspace as a Workspace Owner.
